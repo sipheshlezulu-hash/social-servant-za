@@ -1,0 +1,3 @@
+# Phase 2 release gates
+
+Production collection is hard-disabled and ENQUIRIES_ENABLED=false. Run `npm test` for offline synthetic regression tests. Before launch: verify test results; use a separate nonproduction D1 database and staging Worker; configure runtime secrets without GitHub exposure; verify actual Turnstile success, failure and replay; verify D1 writes and retention deletion; review log redaction, rate limits, privacy notice, POPIA cross-border processing, responsible party contact, access controls and backup retention. Keep public form local-only until approved. No marketing opt-in assumed. Never use real customer data in testing. Production secrets and frontend widget integration remain pending.
