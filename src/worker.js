@@ -30,7 +30,7 @@ export function createHandler({enabled=false, verify=fetch}={}) { return {async 
  const verification=await verify('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:token}),signal:AbortSignal.timeout(5000)});
  const result=await verification.json();if(!verification.ok||!result.success||result.hostname!==HOST||result.action!=='enquiry')return reply({error:'Challenge failed'},403);
  const id=crypto.randomUUID();const expires=new Date(Date.now()+90*86400000).toISOString();
- await env.DB.prepare('INSERT INTO enquiries(id,expires_at,name,email,business,service,budget,description,privacy_version) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,expires,name,email,business,phone,service,budget,description,env.PRIVACY_VERSION).run();
+ await env.DB.prepare('INSERT INTO enquiries(id,expires_at,name,email,business,service,budget,description,privacy_version) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,expires,name,email,business,service,budget,description,env.PRIVACY_VERSION).run();
  return reply({reference:id},201);
  }catch{return reply({error:'Request could not be processed'},503)}
 },async scheduled(event,env){if(!env.DB)return;await env.DB.batch([env.DB.prepare("DELETE FROM enquiries WHERE expires_at <= ?").bind(new Date().toISOString()),env.DB.prepare("DELETE FROM rate_limits WHERE expires_at <= ?").bind(Math.floor(Date.now()/1000))]);}}; }
