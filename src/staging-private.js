@@ -1,5 +1,6 @@
 import handler from './worker.js';
 import {stagingAccessHandler} from './staging-access.js';
+import {purgeSyntheticStaging} from './staging-retention.js';
 // Private staging only; no public or preview access, collection remains disabled.
 export default {
  fetch(req,env){
@@ -8,5 +9,5 @@ export default {
   if(path==='/api/enquiries'&&env.ENQUIRIES_ENABLED==='false')return handler.fetch(req,env);
   return new Response('Private staging',{status:404,headers:{'Cache-Control':'no-store'}});
  },
- scheduled(event,env){return handler.scheduled(event,env)}
+ async scheduled(event,env){await handler.scheduled(event,env);await purgeSyntheticStaging(env)}
 };
