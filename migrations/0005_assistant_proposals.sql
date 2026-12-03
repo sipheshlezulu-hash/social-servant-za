@@ -36,3 +36,6 @@ CREATE TRIGGER IF NOT EXISTS assistant_proposals_created AFTER INSERT ON assista
 BEGIN INSERT INTO assistant_proposal_events VALUES(NEW.reference,NEW.version,NULL,NEW.status,NEW.actor,NEW.updated_at); END;
 CREATE TRIGGER IF NOT EXISTS assistant_proposals_updated AFTER UPDATE ON assistant_proposals
 BEGIN INSERT INTO assistant_proposal_events VALUES(NEW.reference,NEW.version,OLD.status,NEW.status,NEW.actor,NEW.updated_at); END;
+CREATE TRIGGER IF NOT EXISTS assistant_proposals_snapshot_required BEFORE INSERT ON assistant_proposals
+WHEN json_type(NEW.snapshot_json,'$.organisation') IS NOT 'text' OR json_extract(NEW.snapshot_json,'$.organisation') IS NOT 'SOCIAL SERVANT ZA' OR json_extract(NEW.snapshot_json,'$.role') IS NOT NEW.role OR json_extract(NEW.snapshot_json,'$.mode') IS NOT 'rules_only' OR json_type(NEW.snapshot_json,'$.executionAllowed') IS NOT 'false' OR json_type(NEW.snapshot_json,'$.requiresHumanApproval') IS NOT 'true' OR json_extract(NEW.snapshot_json,'$.status') IS NOT 'proposed' OR json_type(NEW.snapshot_json,'$.output') IS NOT 'object'
+BEGIN SELECT RAISE(ABORT,'Invalid proposal snapshot'); END;
