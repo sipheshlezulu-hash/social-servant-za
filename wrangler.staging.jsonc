@@ -17,7 +17,8 @@
     "PRIVACY_VERSION": "test-v1",
     "PORTAL_ENABLED": "false",
     "ADMIN_ENABLED": "false",
-    "PORTAL_MODE": "synthetic_staging"
+    "PORTAL_MODE": "synthetic_staging",
+    "SYNTHETIC_PURGE_ENABLED": "false"
   },
   "d1_databases": [
     {
