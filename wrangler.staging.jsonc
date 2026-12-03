@@ -22,5 +22,10 @@
       "database_name": "social-servant-za-staging-db",
       "database_id": "273325fe-da11-4d80-a574-9dd5518496ef"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "0 * * * *"
+    ]
+  }
 }
