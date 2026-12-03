@@ -10,7 +10,11 @@
     ]
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
   },
   "vars": {
     "ENQUIRIES_ENABLED": "false"
@@ -26,5 +30,6 @@
     "crons": [
       "0 * * * *"
     ]
-  }
+  },
+  "previews_enabled": false
 }
