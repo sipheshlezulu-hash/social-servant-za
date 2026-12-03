@@ -1,25 +1,20 @@
 {
   "name": "social-servant-za-staging",
   "compatibility_date": "2026-11-29",
-  "main": "src/worker.js",
+  "main": "src/staging-private.js",
   "workers_dev": false,
   "previews_enabled": false,
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": [
-      "/api/*"
-    ]
-  },
   "observability": {
     "enabled": true,
     "logs": {
       "enabled": true,
       "invocation_logs": false
-    }
+    },
+    "redact_query_string": true
   },
   "vars": {
-    "ENQUIRIES_ENABLED": "false"
+    "ENQUIRIES_ENABLED": "false",
+    "PRIVACY_VERSION": "test-v1"
   },
   "d1_databases": [
     {
