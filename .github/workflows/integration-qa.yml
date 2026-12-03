@@ -31,30 +31,10 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: |
-          if test -f package-lock.json; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
+          npm ci --no-audit --no-fund
       - name: Run native Node test suite
         run: npm test
       - name: Compile private staging Worker without deploying
         run: npx --no-install wrangler deploy --config wrangler.staging.jsonc --dry-run --outdir /tmp/ssza-staging-build
       - name: Check dependency advisories
         run: npm audit --audit-level=high
-      - name: Export verified public-source bundle and dependency lock
-        run: |
-          node --input-type=module <<'NODE'
-          import {readFileSync,readdirSync} from 'node:fs';
-          import {createHash} from 'node:crypto';
-          const dir='/tmp/ssza-staging-build';
-          const files=readdirSync(dir).filter(x=>x.endsWith('.js')||x.endsWith('.mjs'));
-          if(files.length!==1)throw Error('Expected exactly one bundled module');
-          for(const [label,file] of [['BUNDLE',dir+'/'+files[0]],['LOCK','package-lock.json']]){
-            const bytes=readFileSync(file);
-            const hash=createHash('sha256').update(bytes).digest('hex');
-            const data=bytes.toString('base64');
-            console.log('SSZA_'+label+'_MANIFEST '+bytes.length+' '+hash+' '+Math.ceil(data.length/1800));
-            for(let i=0;i<data.length;i+=1800)console.log('SSZA_'+label+'_DATA '+(i/1800)+' '+data.slice(i,i+1800));
-          }
-          NODE
