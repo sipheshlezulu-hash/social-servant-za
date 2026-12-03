@@ -14,7 +14,10 @@
   },
   "vars": {
     "ENQUIRIES_ENABLED": "false",
-    "PRIVACY_VERSION": "test-v1"
+    "PRIVACY_VERSION": "test-v1",
+    "PORTAL_ENABLED": "false",
+    "ADMIN_ENABLED": "false",
+    "PORTAL_MODE": "synthetic_staging"
   },
   "d1_databases": [
     {
