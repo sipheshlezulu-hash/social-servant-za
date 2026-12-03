@@ -9,3 +9,6 @@ Branch: `phase3-crm`, based on Phase 2. No production deployment. `src/crm.js` i
 
 ## Phase 2 dependency
 At 19:24 UTC the hourly Cron QA controls were still present, before the next scheduled hour. Do not declare Cron execution verified. Live Turnstile success/replay, browser integration, privacy approval, main branch reconciliation and production release remain open. No real customer data used or collected. No VAH Afrika changes.
+
+## Admin access foundation
+Added `src/admin-auth.js` with dependency-injected JWT verification against a pinned Cloudflare Access issuer and app audience, RS256, expiry/issued-at requirements, application-token type and explicit administrator email allowlist. `src/admin-api.js` is a fail-closed read-only API for summary and restricted lead list; no write routes, no public mounting, no contact data in list projection. Five local Node tests passed using mock JWT verification and D1. Real JOSE library dependency/wiring, signed-token integration, Cloudflare Access app policy, approved admin identities, audit trail, CSRF controls and live deployment remain outstanding. No identity provider, account-wide settings or production resources modified.
