@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDraft} from '../src/quotations.js';
+import {invoicePreview,renderDocument} from '../src/billing-documents.js';
+const q=createDraft([{id:'starter',subscription:true}],{reference:'SSZA-Q-DEMO-1234',issuedAt:'2026-12-03T12:00:00Z'});
+test('printable quote preserves separate totals',()=>{const html=renderDocument(q);assert.match(html,/R 4490\.00/);assert.match(html,/R 199\.00/);assert.match(html,/R 4689\.00/);assert.match(html,/NOT FOR DELIVERY OR PAYMENT/)});
+test('invoice requires synthetic accepted quote',()=>{for(const opts of [{},{accepted:true},{synthetic:true},{accepted:true,synthetic:true,reference:'bad'}])assert.throws(()=>invoicePreview(q,opts));const i=invoicePreview(q,{accepted:true,synthetic:true,reference:'SSZA-I-DEMO-1234'});assert.equal(i.amountDue,null);assert.equal(i.sendable,false);assert.match(renderDocument(i,{kind:'invoice-preview'}),/DRAFT INVOICE PREVIEW/)});
+test('rejects inconsistent or negative totals',()=>{assert.throws(()=>renderDocument({...q,once:1}));assert.throws(()=>renderDocument({...q,lines:[{...q.lines[0],once:-1}]}))});
+test('escape injected text and validate validity dates',()=>{const html=renderDocument({...q,lines:[{...q.lines[0],name:'<script>alert(1)</script>'}]},{validUntil:'2026-12-10'});assert.ok(!html.includes('<script>'));assert.match(html,/&lt;script&gt;/);for(const date of ['2026-12-02','2026-02-30','bad'])assert.throws(()=>renderDocument(q,{validUntil:date}))});
+test('invoice preview cannot become payable by editing flags',()=>{const i=invoicePreview(q,{accepted:true,synthetic:true,reference:'SSZA-I-DEMO-1234'});assert.throws(()=>renderDocument({...i,amountDue:100},{kind:'invoice-preview'}));assert.throws(()=>renderDocument({...i,sendable:true},{kind:'invoice-preview'}))});
