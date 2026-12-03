@@ -1,3 +1,6 @@
 # Phase 2 release gates
 
 Production collection is hard-disabled and ENQUIRIES_ENABLED=false. Run `npm test` for offline synthetic regression tests. Before launch: verify test results; use a separate nonproduction D1 database and staging Worker; configure runtime secrets without GitHub exposure; verify actual Turnstile success, failure and replay; verify D1 writes and retention deletion; review log redaction, rate limits, privacy notice, POPIA cross-border processing, responsible party contact, access controls and backup retention. Keep public form local-only until approved. No marketing opt-in assumed. Never use real customer data in testing. Production secrets and frontend widget integration remain pending.
+
+## Verification record — 3 December 2026
+Node v22.16.0: `node --test tests/enquiries.test.mjs` — 6 passed, 0 failed. Local copies matched GitHub blob hashes: worker `78c1478dd1b89f3806af46bc8b0cceed9c08e80e`, tests `e57634e180d7b94b1beb5c26dc4e12d9ce334184`. Mock D1 and Turnstile only; integration remains pending. Production D1 counts at inspection: 0 enquiries, 0 rate limit rows. Replacement Cloudflare build trigger successfully deployed main commit `bf7437252ec215c4a9b2fa54ff0e224a87fbc1e1` at 18:25 UTC. Main has newer activity; reconcile branches and rerun tests before merging. No public collection enabled by this verification.
