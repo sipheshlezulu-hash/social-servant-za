@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Servant ZA | CRM prototype</title>
+<style>
+:root{font:16px system-ui;color:#171c19;background:#f7f5ef}*{box-sizing:border-box}body{margin:0}header{padding:24px 5%;background:#173c30;color:#fff}header small{color:#e7d7b7}main{max-width:1080px;margin:auto;padding:24px}h1{margin:5px 0}.notice{border-left:4px solid #c6a66b;padding:12px;background:white}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:20px 0}.stat,section{background:white;border:1px solid #d9ded8;border-radius:10px;padding:18px}.stat strong{display:block;font-size:2rem;color:#173c30}label{display:block;margin:8px 0}select,button{font:inherit;padding:9px;border:1px solid #a8b0a8;border-radius:5px}button{background:#173c30;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:12px 8px;border-bottom:1px solid #e7e9e5;vertical-align:top}th{font-size:.85rem;color:#526056}.table-wrap{overflow:auto}button:focus-visible,select:focus-visible{outline:3px solid #c6a66b;outline-offset:2px}
+</style>
+<header><small>SOCIAL SERVANT ZA / INTERNAL PROTOTYPE</small><h1>Lead management</h1></header>
+<main><p class="notice">Synthetic demonstration only. No customer data, authentication, network requests or persistent storage. Changes reset when this page is reloaded.</p>
+<div id="stats" class="stats"></div>
+<section><h2>Enquiries</h2><label for="filter">Filter by status</label><select id="filter"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="closed">Closed</option></select>
+<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Service</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div><p id="message" role="status"></p></section></main>
+<script>
+const rows=[{id:'DEMO-001',service:'Landing Page',budget:'Under R2,500',status:'new'},{id:'DEMO-002',service:'AI Automation',budget:'R2,500–R5,000',status:'reviewing'},{id:'DEMO-003',service:'Business Website',budget:'R5,000–R10,000',status:'closed'}];
+const next={new:['reviewing','closed'],reviewing:['closed'],closed:[]};
+const filter=document.querySelector('#filter'),body=document.querySelector('#rows'),stats=document.querySelector('#stats'),message=document.querySelector('#message');
+function render(){stats.replaceChildren();for(const key of ['total','new','reviewing','closed']){const div=document.createElement('div');div.className='stat';const label=document.createElement('span');label.textContent=key[0].toUpperCase()+key.slice(1);const count=document.createElement('strong');count.textContent=String(key==='total'?rows.length:rows.filter(r=>r.status===key).length);div.append(label,count);stats.append(div)}body.replaceChildren();for(const row of rows.filter(r=>!filter.value||r.status===filter.value)){const tr=document.createElement('tr');for(const key of ['id','service','budget','status']){const td=document.createElement('td');td.textContent=row[key];tr.append(td)}const td=document.createElement('td');for(const target of next[row.status]){const btn=document.createElement('button');btn.type='button';btn.textContent=target==='reviewing'?'Review':'Close';btn.style.margin='2px';btn.onclick=()=>{if(!next[row.status].includes(target))return;row.status=target;message.textContent=row.id+' updated to '+target+' (demo only)';render()};td.append(btn)}if(!next[row.status].length)td.textContent='Complete';tr.append(td);body.append(tr)}}
+filter.onchange=render;render();
+</script></html>
