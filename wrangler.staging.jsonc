@@ -3,7 +3,6 @@
   "compatibility_date": "2026-11-29",
   "main": "src/staging-private.js",
   "workers_dev": false,
-  "previews_enabled": false,
   "observability": {
     "enabled": true,
     "logs": {
@@ -31,5 +30,6 @@
     "crons": [
       "0 * * * *"
     ]
-  }
+  },
+  "preview_urls": false
 }
