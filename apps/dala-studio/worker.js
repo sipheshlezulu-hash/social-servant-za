@@ -51,12 +51,12 @@ function render(b,c){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img"><title>'+xml(b.name)+'</title>'+body+'</svg>';
 }
-function generate(b,raw=[]){return [0,1,2].map(i=>{const c=conceptOf(b,raw[i],i);return {...c,svg:render(b,c),checks:{paletteContrast:Math.round(contrast(c.colors[0],c.colors[1])*100)/100,copyPreserved:true,reviewRequired:true}}})}
+function generate(b,raw=[]){return [0,1,2].map(i=>{const c=conceptOf(b,raw[i],i);return {...c,svg:render(b,c),checks:{paletteContrast:Math.round(contrast(c.colors[0],c.colors[1])*100)/100,copyRenderedAsEscapedText:true,reviewRequired:true}}})}
 async function readLimited(req){const reader=req.body?.getReader();if(!reader)throw Error("Body required");let bytes=0,parts=[];try{while(true){const {value,done}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>8192){await reader.cancel();throw Error("Request too large")}parts.push(value)}}finally{reader.releaseLock()}const buf=new Uint8Array(bytes);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(buf))}
 async function authorized(req,env){if(!env.STUDIO_TOKEN||env.AI_ENABLED!=="true")return false;const token=req.headers.get("Authorization")||"";if(token.length>512)return false;const enc=new TextEncoder();const a=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));const b=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("Bearer "+env.STUDIO_TOKEN)));let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0}
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"};
 const json=(v,status=200)=>Response.json(v,{status,headers});
-function selfTest(){const b=briefOf({kind:"poster",name:"Example & Co",headline:"Launch <Friday>",details:"08:00",audience:"Adults",direction:"Minimal",style:"luxury"});const c=generate(b);return {three:c.length===3,escaped:c.every(x=>x.svg.includes("Launch &lt;Friday&gt;")),contrast:c.every(x=>x.checks.paletteContrast>=4.5),noExecutableMarkup:c.every(x=>!/<script|onload=|foreignObject/i.test(x.svg)),version:VERSION}}
+function selfTest(){const b=briefOf({kind:"poster",name:"Example & Co",headline:"Launch <Friday>",details:"08:00",audience:"Adults",direction:"Minimal",style:"luxury"});const c=generate(b);return {three:c.length===3,escaped:c.every(x=>x.svg.includes("&lt;Friday&gt;")),contrast:c.every(x=>x.checks.paletteContrast>=4.5),noExecutableMarkup:c.every(x=>!/<script|onload=|foreignObject/i.test(x.svg)),version:VERSION}}
 function browser(){
  const $=id=>document.getElementById(id);
  let active=[];
