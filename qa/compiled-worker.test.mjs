@@ -1,16 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readdir} from 'node:fs/promises';
+import {readdir,mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {Miniflare} from 'miniflare';
+import {createTestHarness} from 'wrangler';
 
 const dir=process.env.SSZA_BUILD_DIR||'/tmp/ssza-staging-build';
 const files=(await readdir(dir)).filter(x=>x.endsWith('.js')||x.endsWith('.mjs'));
 assert.equal(files.length,1,'expected one bundled Worker module');
-const base={modules:true,scriptPath:join(dir,files[0]),compatibilityDate:'2026-11-29',d1Databases:{DB:'ssza-isolated-qa'},bindings:{ENQUIRIES_ENABLED:'false',PRIVACY_VERSION:'test-v1',PORTAL_MODE:'synthetic_staging',SYNTHETIC_PURGE_ENABLED:'false',PORTAL_ENABLED:'false',ADMIN_ENABLED:'false'}};
+const base={bindings:{ENQUIRIES_ENABLED:'false',PRIVACY_VERSION:'test-v1',PORTAL_MODE:'synthetic_staging',SYNTHETIC_PURGE_ENABLED:'false',PORTAL_ENABLED:'false',ADMIN_ENABLED:'false'}};
+async function runtime(vars){
+ const temp=await mkdtemp(join(tmpdir(),'ssza-worker-qa-'));
+ const configPath=join(temp,'wrangler.json');
+ await writeFile(configPath,JSON.stringify({name:'ssza-local-qa',main:join(dir,files[0]),compatibility_date:'2026-11-29',no_bundle:true,workers_dev:false,preview_urls:false,vars}));
+ const server=createTestHarness({workers:[{configPath}]});
+ try{await server.listen();return {dispatchFetch:(...args)=>server.getWorker('ssza-local-qa').fetch(...args),dispose:async()=>{try{await server.close()}finally{await rm(temp,{recursive:true,force:true})}}}}
+ catch(e){try{await server.close()}finally{await rm(temp,{recursive:true,force:true})}throw e}
+}
 const origin='https://admin.example.invalid';
 test('compiled staging Worker denies access by default',async()=>{
- const mf=new Miniflare(base);
+ const mf=await runtime(base.bindings);
  try {
  for(const path of ['/admin','/api/admin/executive','/api/admin/commercial','/api/payments','/']){
   const response=await mf.dispatchFetch(origin+path);
@@ -22,7 +31,7 @@ test('compiled staging Worker denies access by default',async()=>{
  } finally{await mf.dispose()}
 });
 test('compiled staging Worker rejects anonymous and spoofed administrator access',async()=>{
- const mf=new Miniflare({...base,bindings:{...base.bindings,PORTAL_ENABLED:'true',ADMIN_ENABLED:'true',ADMIN_ORIGIN:origin,TEAM_DOMAIN:'https://ssza-demo.cloudflareaccess.com',POLICY_AUD:'demo-audience',ADMIN_EMAILS:'owner@example.invalid'}});
+ const mf=await runtime({...base.bindings,PORTAL_ENABLED:'true',ADMIN_ENABLED:'true',ADMIN_ORIGIN:origin,TEAM_DOMAIN:'https://ssza-demo.cloudflareaccess.com',POLICY_AUD:'demo-audience',ADMIN_EMAILS:'owner@example.invalid'});
  try{
  for(const path of ['/admin','/api/admin/executive','/api/admin/commercial']){
    const res=await mf.dispatchFetch(origin+path,{headers:{'Cf-Access-Authenticated-User-Email':'owner@example.invalid'}});
