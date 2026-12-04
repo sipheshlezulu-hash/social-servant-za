@@ -15,11 +15,11 @@ try{
  const canvas=()=>page.locator('#preview');
  await page.goto(url);await page.locator('#name').fill('Demo Studio');
  await page.locator('#headline').fill('A mobile-first website with an exceptionally long headline and a creative vision');
- await page.locator('#about').fill('A fictional business. '.repeat(16));
- await page.locator('#services').fill('Design, Strategy, Consulting, Photography, Creative workshops');
+ await page.locator('#panel-edit #about').fill('A fictional business. '.repeat(16));
+ await page.locator('#panel-edit #services').fill('Design, Strategy, Consulting, Photography, Creative workshops');
  await overflow();await page.locator('#apply').click();await page.locator('#preview h1').waitFor();assert.match(await page.locator('#preview h1').innerText(),/mobile-first/);
  assert.equal(await page.locator('iframe').count(),0);
- assert.equal(await page.locator('main > section:visible').count(),1);
+ assert.equal(await page.locator('#panel-edit:visible, #panel-style:visible, #panel-preview:visible').count(),1);
  await overflow();
  for(const device of ['phone','tablet','desktop']){
  await page.locator('[data-device='+device+']').click();await overflow();
