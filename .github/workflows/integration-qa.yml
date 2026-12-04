@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'qa/**'
       - 'migrations/**'
       - 'package.json'
       - 'package-lock.json'
@@ -36,5 +37,7 @@ jobs:
         run: npm test
       - name: Compile private staging Worker without deploying
         run: npx --no-install wrangler deploy --config wrangler.staging.jsonc --dry-run --outdir /tmp/ssza-staging-build
+      - name: Exercise compiled Worker locally without cloud credentials
+        run: node --test qa/compiled-worker.test.mjs
       - name: Check dependency advisories
         run: npm audit --audit-level=high
