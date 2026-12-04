@@ -3,10 +3,11 @@ const allowed={draft:['in_review','rejected'],in_review:['approved_internal','re
 function validateActor(actor){if(typeof actor!=='string'||actor.length<1||actor.length>128)throw new TypeError('Invalid actor');}
 function iso(now){return new Date(now).toISOString();}
 // Internal staging-only module. Actor must eventually come from verified admin identity, never client input.
-export async function storeDraft(db,items,{actor,now=new Date().toISOString()}={}){
+export async function storeDraft(db,items,{actor,now=new Date().toISOString(),synthetic=false}={}){
  validateActor(actor);
- const created=iso(now),expiry=new Date(Date.parse(created)+90*86400000).toISOString();
- const reference='SSZA-Q-'+crypto.randomUUID().toUpperCase();
+ if(typeof synthetic!=='boolean')throw new TypeError('Invalid synthetic flag');
+ const created=iso(now),expiry=new Date(Date.parse(created)+(synthetic?7:90)*86400000).toISOString();
+ const reference=(synthetic?'SSZA-Q-TEST-':'SSZA-Q-')+crypto.randomUUID().toUpperCase();
  const draft=createDraft(items,{reference,issuedAt:created});
  await db.prepare('INSERT INTO quote_drafts(reference,created_at,catalogue_version,currency,snapshot_json,once_cents,monthly_cents,actor,updated_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(reference,created,draft.catalogueVersion,draft.currency,JSON.stringify(draft),draft.once,draft.monthly,actor,created,expiry).run();
  return {reference,status:'draft',version:0,sendable:false};
