@@ -18,3 +18,6 @@ src/client-environments.js accepts bounded allowlisted synthetic demo requests; 
 Starter R9,950 + R499/month; Professional R24,950 + R1,499/month; Enterprise from R49,950 + R2,999/month. Proposed founding-client restricted Starter offer R7,500 + R499/month. Validate labour, usage, support, tax and contribution before commitment. Current demonstration is a separate browser-only synthetic sales preview, not a deliverable production SaaS.
 
 No production, staging, demo or VAH Afrika infrastructure modified; no customer onboarding or payment collection. Next: verify actual independent data stores and authenticated client boundaries locally, then design alternative authentication and onboarding after policy review.
+
+## Native CI follow-up
+Run 47324227083 completed successfully: locked install, native Node tests (51), compiled Worker HTTP tests (2), staging dry run and dependency audit. No deployment. These are planning and context tests, not actual client database isolation tests.
