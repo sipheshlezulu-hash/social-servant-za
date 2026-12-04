@@ -13,6 +13,7 @@ async function body(req){
 export function createQuotationWorkflow(authenticate){
  return async(req,env)=>{
   const url=new URL(req.url);
+  if(url.pathname!=='/api/admin/quotation-workflow')return json({error:'Not found'},404);
   if(env.PORTAL_MODE!=='synthetic_staging'||env.PORTAL_ENABLED!=='true'||env.ADMIN_ENABLED!=='true'||env.ENQUIRIES_ENABLED!=='false'||env.QUOTATION_WORKFLOW_ENABLED!=='true')return json({error:'Not found'},404);
   if(!env.ADMIN_ORIGIN||url.origin!==env.ADMIN_ORIGIN||typeof authenticate!=='function')return json({error:'Forbidden'},403);
   if(!['GET','POST'].includes(req.method))return json({error:'Method not allowed'},405);
