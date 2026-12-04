@@ -1,0 +1,27 @@
+name: Dala-Madala browser QA
+on:
+  push:
+    branches: [sitebuilder-v1]
+    paths:
+      - 'sitebuilder/worker.js'
+      - 'sitebuilder/browser-qa.mjs'
+      - '.github/workflows/dala-browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install browser QA dependency
+        run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Test five viewport sizes
+        run: node sitebuilder/browser-qa.mjs
