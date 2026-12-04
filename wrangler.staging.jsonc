@@ -17,7 +17,8 @@
     "PORTAL_ENABLED": "false",
     "ADMIN_ENABLED": "false",
     "PORTAL_MODE": "synthetic_staging",
-    "SYNTHETIC_PURGE_ENABLED": "false"
+    "SYNTHETIC_PURGE_ENABLED": "false",
+    "QUOTATION_WORKFLOW_ENABLED": "false"
   },
   "d1_databases": [
     {
