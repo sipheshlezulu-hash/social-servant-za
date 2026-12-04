@@ -13,7 +13,7 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|Refused to apply|Refused to execute/.test(m.text()))errors.push(m.text())});
  const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+width);
  const canvas=()=>page.locator('#preview');
- await page.goto(url);await page.locator('#name').fill('Demo Studio');
+ await page.goto(url);assert.ok(await page.locator('img[src="/logo.webp"]').evaluate(async e=>{await e.decode();return e.naturalWidth===88}),'approved logo loads');await page.locator('#name').fill('Demo Studio');
  await page.locator('#headline').fill('A mobile-first website with an exceptionally long headline and a creative vision');
  await page.locator('#panel-edit #about').fill('A fictional business. '.repeat(16));
  await page.locator('#panel-edit #services').fill('Design, Strategy, Consulting, Photography, Creative workshops');
@@ -32,7 +32,8 @@ try{
  await page.locator('#back-design').click();await page.locator('[data-theme=ocean]').click();await page.locator('#show-about').uncheck();await page.locator('#design-preview').click();assert.equal(await page.locator('#preview #about').count(),0);await overflow();
  await page.locator('#undo').click();assert.equal(await page.locator('#preview #about').count(),1);
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);assert.equal(download.suggestedFilename(),'demo-studio.html');assert.equal(await download.failure(),null);
- await page.locator('#reset').click();assert.equal(await page.locator('#name').inputValue(),'Nuru Creatives');assert.equal(errors.length,0,errors.join('\n'));
+ await page.locator('#reset').click();assert.equal(await page.locator('#name').inputValue(),'Nuru Creatives');
+ if(width===360){const target='https://social-servant-za-assistant.sipheshle-zulu.workers.dev/api/draft';let calls=0;await page.route(target,async route=>{const q=route.request();const body=q.postDataJSON();assert.deepEqual(Object.keys(body).sort(),['idea','sector','synthetic']);assert.equal(body.synthetic,true);assert.equal(body.idea,'Fictional fashion boutique');calls++;await route.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},json:{mode:'ai-draft',draft:{headline:'Make it yours',about:'A fictional boutique.',services:'Design, Retail',theme:'warm',font:'editorial',layout:'center'}}})});await page.locator('details.assistant > summary').click();await page.locator('#idea').fill('Fictional fashion boutique');await page.locator('#owner-ai > summary').click();await page.locator('#ai-token').fill('synthetic-owner-token-only-for-tests');await page.locator('#ai-confirm').check();await page.locator('#ai-create').click();await page.waitForFunction(()=>document.getElementById('ai-status').textContent.includes('applied locally'));assert.equal(calls,1);assert.equal(await page.locator('#headline').inputValue(),'Make it yours');assert.equal(await page.locator('#ai-token').inputValue(),'');console.log('PASS mocked owner AI draft integration (no live inference)');await page.locator('#reset').click();}assert.equal(errors.length,0,errors.join('\n'));
  await page.screenshot({path:'dala-'+width+'.png',fullPage:true});await page.close();console.log('PASS '+width+'px: editing, device widths, single scroll, design, undo, export, reset');
  }
 }finally{await browser.close();server.close()}
