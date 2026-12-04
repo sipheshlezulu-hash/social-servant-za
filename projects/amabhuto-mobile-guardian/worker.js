@@ -29,4 +29,58 @@ async function guardian(req,env,url){
   }catch{return json({error:"ai_unavailable"},502);}
 }
 
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname.startsWith('/api/guardian/'))return guardian(req,env,url);if(url.pathname==='/api/status'&&req.method==='GET')return json({version:'0.3',device_trust:'unverified',ai_binding:!!env.AI,guardian_access_configured:typeof env.GUARDIAN_API_TOKEN==='string'&&env.GUARDIAN_API_TOKEN.length>=32,virtual_android:'not_connected',vault:'not_provisioned'});const headers={'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','permissions-policy':'camera=(), microphone=(), geolocation=()','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{allow:'GET, HEAD'}});if(url.pathname===' /workspace'.trim())return new Response(req.method==='HEAD'?null:workspace,{headers});if(url.pathname!=='/')return new Response('Not found',{status:404,headers:{'content-type':'text/plain'}});return new Response(req.method==='HEAD'?null:html,{headers});}};
+
+const VAULT_LIMIT=5*1024*1024+28;
+const validId=x=>/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(x);
+const b64url=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+const decodePart=s=>JSON.parse(new TextDecoder().decode(b64url(s)));
+const identityConfigured=env=>typeof env.ACCESS_TEAM_DOMAIN==='string'&&/^[a-z0-9][a-z0-9-]*\.cloudflareaccess\.com$/.test(env.ACCESS_TEAM_DOMAIN)&&typeof env.ACCESS_AUD==='string'&&env.ACCESS_AUD.length>=32&&typeof env.ACCESS_OWNER_EMAIL==='string'&&env.ACCESS_OWNER_EMAIL.includes('@');
+async function ownerIdentity(req,env){
+  if(!identityConfigured(env))return null;
+  try{
+    const jwt=req.headers.get('cf-access-jwt-assertion')||'';
+    if(jwt.length>8192)return null;
+    const parts=jwt.split('.');if(parts.length!==3)return null;
+    const [a,b,c]=parts,head=decodePart(a),claims=decodePart(b);
+    const issuer='https://'+env.ACCESS_TEAM_DOMAIN,now=Math.floor(Date.now()/1000);
+    if(head.alg!=='RS256'||typeof head.kid!=='string'||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||!Number.isFinite(claims.exp)||claims.exp<=now||!Number.isFinite(claims.iat)||claims.iat>now+30||claims.exp-claims.iat>86400||typeof claims.sub!=='string'||!claims.sub||typeof claims.email!=='string'||claims.email.toLowerCase()!==env.ACCESS_OWNER_EMAIL.toLowerCase()||(claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now)))return null;
+    const resp=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error'});
+    if(!resp.ok)return null;
+    const keys=await resp.json(),jwk=keys.keys?.find(k=>k.kid===head.kid&&k.kty==='RSA');
+    if(!jwk)return null;
+    const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+    if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64url(c),new TextEncoder().encode(a+'.'+b)))return null;
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(claims.iss+'\n'+claims.sub));
+    return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+  }catch{return null;}
+}
+async function boundedBody(req){
+  if(!req.body)return null;
+  const reader=req.body.getReader(),parts=[];let total=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>VAULT_LIMIT){await reader.cancel();return null;}parts.push(value);}if(total<28)return null;const data=new Uint8Array(total);let off=0;for(const p of parts){data.set(p,off);off+=p.byteLength;}return data;}finally{reader.releaseLock();}
+}
+async function vaultApi(req,env,url){
+  if(!env.VAULT||!identityConfigured(env))return json({error:'vault_locked',reason:'Storage and owner identity must be configured'},503);
+  const owner=await ownerIdentity(req,env);if(!owner)return json({error:'unauthorized'},401);
+  if(url.search)return json({error:'invalid_request'},400);
+  if(url.pathname==='/api/vault/status'&&req.method==='GET')return json({ready:true,mode:'single-owner encrypted object beta',max_plaintext_bytes:5*1024*1024});
+  const id=url.pathname.slice('/api/vault/'.length);
+  if(!validId(id))return json({error:'invalid_object_id'},400);
+  const key='owner/'+owner+'/'+id;
+  try{
+    if(req.method==='PUT'){
+      if(req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/octet-stream')return json({error:'invalid_origin_or_type'},403);
+      const data=await boundedBody(req);if(!data)return json({error:'invalid_size'},413);
+      const result=await env.VAULT.put(key,data,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/octet-stream'}});
+      return result?json({stored:true,id},201):json({error:'already_exists'},409);
+    }
+    if(req.method==='GET'){
+      const item=await env.VAULT.get(key);if(!item)return json({error:'not_found'},404);
+      return new Response(item.body,{headers:{...apiHeaders,'content-type':'application/octet-stream','content-disposition':'attachment; filename="encrypted.bin"'}});
+    }
+    return json({error:'method_not_allowed'},405);
+  }catch{return json({error:'vault_unavailable'},503);}
+}
+
+const vaultPage="<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Fortress Vault</title><style>body{margin:0;background:#0b1724;color:#eef8fb;font:16px system-ui}main{max-width:620px;margin:auto;padding:24px}section{background:#152b3c;border-radius:16px;padding:20px;margin:16px 0}p{line-height:1.5;color:#bdcbd8}a{color:#86e1d5}</style><main><p>AMABHUTO / SENTINEL</p><h1>Fortress Vault</h1><section><h2>Locked by default</h2><p>Private storage is not available until Cloudflare R2 and owner-only Access are configured and tested.</p><p>No login credentials, keys or personal files are requested here. Never enter sensitive data on an unverified phone.</p></section><section><h2>Security design</h2><p>Owner identity verification, encrypted objects, independent recovery keys and no AI access to the private vault.</p><p>Beta limit: 5 MiB per encrypted file. Client-side encryption and recovery workflow must pass testing before use.</p></section><a href=\"/workspace\">Return to virtual workspace</a></main></html>";
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname.startsWith('/api/vault/'))return vaultApi(req,env,url);if(url.pathname.startsWith('/api/guardian/'))return guardian(req,env,url);if(url.pathname==='/api/status'&&req.method==='GET')return json({version:'0.4',device_trust:'unverified',ai_binding:!!env.AI,guardian_access_configured:typeof env.GUARDIAN_API_TOKEN==='string'&&env.GUARDIAN_API_TOKEN.length>=32,virtual_android:'not_connected',vault:env.VAULT&&identityConfigured(env)?'configured_not_attested':'locked_pending_configuration'});const headers={'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','permissions-policy':'camera=(), microphone=(), geolocation=()','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{allow:'GET, HEAD'}});if(url.pathname==='/vault')return new Response(req.method==='HEAD'?null:vaultPage,{headers});if(url.pathname===' /workspace'.trim())return new Response(req.method==='HEAD'?null:workspace,{headers});if(url.pathname!=='/')return new Response('Not found',{status:404,headers:{'content-type':'text/plain'}});return new Response(req.method==='HEAD'?null:html,{headers});}};
