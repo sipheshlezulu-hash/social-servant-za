@@ -41,16 +41,3 @@ jobs:
         run: node --test qa/compiled-worker.test.mjs
       - name: Check dependency advisories
         run: npm audit --audit-level=high
-      - name: Export verified public-source staging module
-        run: |
-          node --input-type=module <<'NODE'
-          import {readFileSync,readdirSync} from 'node:fs';
-          import {createHash} from 'node:crypto';
-          const dir='/tmp/ssza-staging-build';
-          const files=readdirSync(dir).filter(x=>x.endsWith('.js')||x.endsWith('.mjs'));
-          if(files.length!==1)throw Error('Expected exactly one bundled module');
-          const bytes=readFileSync(dir+'/'+files[0]);
-          const data=bytes.toString('base64');
-          console.log('SSZA_BUNDLE_MANIFEST '+bytes.length+' '+createHash('sha256').update(bytes).digest('hex')+' '+Math.ceil(data.length/1800));
-          for(let i=0;i<data.length;i+=1800)console.log('SSZA_BUNDLE_DATA '+(i/1800)+' '+data.slice(i,i+1800));
-          NODE
