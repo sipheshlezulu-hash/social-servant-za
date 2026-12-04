@@ -177,7 +177,7 @@ export default {async fetch(req,env){
    let parsed;
    for(let attempt=0;attempt<2;attempt++){
     try{
-     const out=await env.AI.run(MODEL,{messages:[{role:"system",content:prompt},{role:"user",content:JSON.stringify(b)}],response_format:{type:"json_object"},max_tokens:2200,temperature:attempt?0.2:0.4});
+     const out=await env.AI.run(MODEL,{messages:[{role:"system",content:prompt},{role:"user",content:JSON.stringify(b)}],max_tokens:2200,temperature:attempt?0.2:0.4});
      const v=modelJSON(out);
      if(!Array.isArray(v.concepts)||v.concepts.length!==3||!v.concepts.every(c=>c&&typeof c==="object"&&clean(c.title,48)&&clean(c.rationale,240)&&Array.isArray(c.colors)&&c.colors.length===3&&c.colors.every(x=>typeof x==="string"&&/^#[0-9a-f]{6}$/i.test(x))&&["orbit","diamond","arch","monogram","wordmark","leaf","pulse","grid"].includes(c.symbol)))throw Error("Invalid concepts");
      parsed=v;break;
