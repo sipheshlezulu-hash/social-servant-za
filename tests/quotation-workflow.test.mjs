@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {getPlatformProxy} from 'wrangler';
+import {createQuotationWorkflow} from '../src/quotation-workflow.js';
+import {storeDraft} from '../src/quotation-store.js';
+
+test('private synthetic quotation lifecycle, print preview and access controls using local D1',async()=>{
+ const proxy=await getPlatformProxy({configPath:'wrangler.staging.jsonc',persist:false});
+ try{
+  const db=proxy.env.DB;
+  const sql=await readFile(new URL('../migrations/0002_quote_drafts.sql',import.meta.url),'utf8');
+  const statements=sql.replace(/^--.*$/gm,'').trim().split(/;\s*(?=CREATE\s|$)/i).filter(x=>x.trim());
+  await db.batch(statements.map(s=>db.prepare(s)));
+  const origin='https://admin.example.invalid',url=origin+'/api/admin/quotation-workflow';
+  const env={DB:db,PORTAL_MODE:'synthetic_staging',PORTAL_ENABLED:'true',ADMIN_ENABLED:'true',ENQUIRIES_ENABLED:'false',QUOTATION_WORKFLOW_ENABLED:'true',ADMIN_ORIGIN:origin};
+  const handler=createQuotationWorkflow(async()=>({subject:'DEMO-OWNER'}));
+  const denied=createQuotationWorkflow(async()=>null);
+  const get=(suffix='')=>new Request(url+suffix);
+  const post=(data,from=origin)=>new Request(url,{method:'POST',headers:{'Content-Type':'application/json',Origin:from},body:JSON.stringify(data)});
+  const draft={action:'create',items:[{id:'starter',subscription:true}]};
+  const count=async()=> (await db.prepare('SELECT COUNT(*) AS n FROM quote_drafts').first()).n;
+  assert.equal((await handler(post(draft),{...env,QUOTATION_WORKFLOW_ENABLED:'false'})).status,404);
+  assert.equal((await denied(post(draft),env)).status,403);
+  assert.equal((await handler(post(draft,'https://wrong.invalid'),env)).status,403);
+  assert.equal((await handler(post({...draft,email:'demo@example.invalid'}),env)).status,400);
+  assert.equal((await handler(post({...draft,items:[{id:'starter',price:1}]}),env)).status,400);
+  assert.equal((await handler(post({action:'create',items:[{id:'unknown'}]}),env)).status,400);
+  assert.equal((await handler(post({action:'create',items:[{id:'x'.repeat(5000)}]}),env)).status,400);
+  assert.equal(await count(),0);
+  const response=await handler(post(draft),env);assert.equal(response.status,201);
+  const q=await response.json();assert.match(q.reference,/^SSZA-Q-TEST-/);assert.equal(q.sendable,false);
+  const normal=await storeDraft(db,[{id:'landing'}],{actor:'DEMO-OWNER'});
+  assert.equal(await count(),2);
+  const list=await (await handler(get(),env)).json();assert.equal(list.quotes.length,1);
+  assert.equal(list.quotes[0].reference,q.reference);assert.equal(list.quotes[0].once_cents,449000);assert.equal(list.quotes[0].monthly_cents,19900);
+  assert.equal((await handler(get('?reference='+normal.reference),env)).status,400);
+  const transition=(from,to,version,reference=q.reference)=>post({action:'transition',reference,from,to,version});
+  assert.equal((await handler(transition('draft','approved_internal',0),env)).status,400);
+  assert.equal((await handler(transition('draft','in_review',0),env)).status,200);
+  assert.equal((await handler(transition('draft','in_review',0),env)).status,409);
+  assert.equal((await handler(transition('in_review','approved_internal',1),env)).status,200);
+  const preview=await handler(get('?reference='+q.reference),env);
+  assert.equal(preview.status,200);assert.match(preview.headers.get('Content-Type'),/text\/html/);assert.match(await preview.text(),/NOT FOR DELIVERY OR PAYMENT/);
+  const events=await db.prepare('SELECT COUNT(*) AS n FROM quote_events WHERE reference=?').bind(q.reference).first();assert.equal(events.n,3);
+  const row=await db.prepare('SELECT status,actor,version FROM quote_drafts WHERE reference=?').bind(q.reference).first();assert.equal(row.status,'approved_internal');assert.equal(row.actor,'DEMO-OWNER');assert.equal(row.version,2);
+  const old=await storeDraft(db,[{id:'starter'}],{actor:'DEMO-OWNER',synthetic:true,now:'2020-01-01T00:00:00Z'});
+  assert.equal((await handler(get('?reference='+old.reference),env)).status,404);
+  assert.equal((await handler(transition('draft','in_review',0,old.reference),env)).status,409);
+  assert.equal((await (await handler(get(),env)).json()).quotes.length,1);
+ }finally{await proxy.dispose()}
+});
