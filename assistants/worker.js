@@ -1,5 +1,5 @@
 // Shared SSZA assistant. Public FAQ is deterministic; owner inference is separately gated.
-const MODEL='@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+const MODEL='@cf/ibm-granite/granite-4.0-h-micro';
 const builder='https://social-servant-za-sitebuilder.sipheshle-zulu.workers.dev';
 const official='https://social-servant-za.sipheshle-zulu.workers.dev';
 const allowed=new Set([builder,official]);
