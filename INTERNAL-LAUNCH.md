@@ -15,3 +15,5 @@ Added tests/quotation-workflow.test.mjs for real local D1 lifecycle with injecte
 5. Owner operational pilot and real usage feedback, then review resale.
 
 No production, staging or demo deployments, account setup, paid services, DNS changes, live customer collection, or VAH Afrika changes. Synthetic QA only.
+
+CI follow-up: run 47325550460 completed successfully; native local D1 quotation lifecycle and access checks passed, total 45 Node tests and 2 compiled Worker smoke tests. No dependency vulnerabilities reported. Build only, no deployment. Auth provider activation and browser UI still pending.
