@@ -1,0 +1,24 @@
+name: IGAGASI browser QA
+on:
+  push:
+    branches: [igagasi-v1]
+    paths:
+      - 'igagasi/worker.js'
+      - 'igagasi/browser-qa.mjs'
+      - '.github/workflows/igagasi-browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node igagasi/browser-qa.mjs
