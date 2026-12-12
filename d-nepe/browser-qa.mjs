@@ -1,0 +1,16 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import worker from './worker.js';
+const server=http.createServer(async(req,res)=>{const r=await worker.fetch(new Request('http://127.0.0.1'+req.url,{method:req.method}));res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{for(const width of [360,768,1366]){
+const page=await browser.newPage({viewport:{width,height:850},isMobile:width<600,hasTouch:width<600,acceptDownloads:true});const errors=[],posts=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()!=='GET')posts.push(r.url())});
+const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
+await page.goto('http://127.0.0.1:'+server.address().port);assert.equal(await page.locator('[data-template]').count(),6);
+await page.locator('[data-template=memorial]').click();await page.locator('#next').click();await page.locator('#title').fill('A life remembered');await overflow();await page.locator('#show').click();assert.match(await page.locator('#dimensions').innerText(),/2400 × 3000/);await overflow();
+const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);assert.equal(d.suggestedFilename(),'d-nepe-memorial.png');const b=await readFile(await d.path());assert.equal(b.readUInt32BE(16),2400);assert.equal(b.readUInt32BE(20),3000);
+await page.locator('[data-tab=create]').click();await page.locator('[data-template=photo]').click();const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=100;c.height=80;const x=c.getContext('2d');x.fillStyle='#504030';x.fillRect(0,0,100,80);return c.toDataURL('image/png').split(',')[1]});await page.locator('#photo').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#status').filter({hasText:'Local image ready'}).waitFor();await page.locator('#next').click();await page.locator('details summary').click();await page.locator('#instruction').fill('Make it brighter and black and white');await page.locator('#suggest').click();assert.equal(await page.locator('#brightness').inputValue(),'120');assert.equal(await page.locator('#saturation').inputValue(),'0');await page.locator('#show').click();assert.match(await page.locator('#dimensions').innerText(),/100 × 80/);const pixel=()=>page.locator('#canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(50,40,1,1).data));const after=await pixel();await page.locator('#before').click();const before=await pixel();assert.notDeepEqual(after,before);assert.equal(after[0],after[1]);assert.equal(after[1],after[2]);await overflow();assert.equal(errors.length,0,errors.join('\n'));assert.equal(posts.length,0);await page.close();console.log('PASS '+width+'px: templates, PNG resolution, local photo, instruction controls, before/after, no submissions');
+}}finally{await browser.close();server.close()}
