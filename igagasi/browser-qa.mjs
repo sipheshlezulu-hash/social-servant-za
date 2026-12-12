@@ -10,7 +10,7 @@ const page=await browser.newPage({viewport:{width,height:850},isMobile:width<600
 const url='http://127.0.0.1:'+server.address().port;
 const go=async path=>{await page.locator('#nav a[href="'+path+'"]').click();assert.ok(page.url().endsWith(path));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width+' '+path)};
 const create=async(kind,title)=>{await go('/studio');await page.locator('#kind').selectOption(kind);await page.locator('#title').fill(title);await page.locator('#brief').fill('An original fictional creative project.');await page.locator('[data-action=create]').click();assert.ok(page.url().endsWith('/library'));};
-await page.goto(url);await create('music','Demo Sound');assert.equal(await page.locator('audio').count(),1);
+await page.goto(url);await page.locator('#ai-pilot summary').click();await page.locator('#ai-state').filter({hasText:'AI connected in locked mode'}).waitFor();assert.equal(await page.locator('#ai-run').isDisabled(),true);await page.locator('#ai-pilot summary').click();await create('music','Demo Sound');assert.equal(await page.locator('audio').count(),1);
 await page.locator('audio').evaluate(a=>{a.preload='metadata';a.load()});for(let i=0;i<50;i++){if(await page.locator('audio').evaluate(a=>Number.isFinite(a.duration)))break;await new Promise(r=>setTimeout(r,100));}assert.equal(await page.locator('audio').evaluate(a=>a.duration),8);
 await page.locator('[data-action=estimate]').click();assert.match(await page.locator('#credits').innerText(),/^55 simulated/);
 await page.locator('[data-action=estimate]').click();assert.match(await page.locator('#credits').innerText(),/^55 simulated/);
