@@ -6,7 +6,7 @@ const EXPECTED_ORIGIN="https://social-servant-za-d-nepe.sipheshle-zulu.workers.d
 const ROLE="You are D-nepe Visual Director. Suggest original and respectful design layouts, text hierarchy and photo editing steps. No actual photo manipulation, false claims, sensitive personal data or guarantees of print quality. Return concise plain text.";
 const JOBS={"cover":{"kind":"text","prompt":"Plan an original album cover for a fictional instrumental release called First Light. Recommend a colour palette, typography hierarchy and composition."},"memorial":{"kind":"text","prompt":"Suggest a dignified fictional memorial poster layout with placeholder service details. No real names or dates. Give proofreading and print checks."},"artwork":{"kind":"image","prompt":"Original elegant abstract album cover background, deep forest green and warm gold, luminous sunrise over layered geometric hills, refined African-inspired contemporary graphic design, strong negative space, no people, no lettering, no logos."}};
 
-const TEXT_MODEL='@cf/ibm-granite/granite-4.0-h-micro',IMAGE_MODEL='@cf/black-forest-labs/flux-1-schnell';
+const TEXT_MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast',IMAGE_MODEL='@cf/black-forest-labs/flux-1-schnell';
 const MAX=Object.freeze({text:6,image:2});
 const apiHeaders={...headers,'Content-Type':'application/json; charset=utf-8'};
 const answer=(data,status=200)=>Response.json(data,{status,headers:apiHeaders});
