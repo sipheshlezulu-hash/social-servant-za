@@ -7,7 +7,7 @@ const EXPECTED_ORIGIN="https://social-servant-za-igagasi.sipheshle-zulu.workers.
 const ROLE="You are IGAGASI Creative Director. Produce original, concise creative drafts only. No impersonation, copyrighted lyrics, claims of completed audio/video, external actions, or rights guarantees. Use fictional scenarios. Return plain text with practical production notes.";
 const JOBS={"song":{"kind":"text","prompt":"Draft original English lyrics for an uplifting fictional song about a new beginning. Include verse, chorus and a short production brief. No artist imitation."},"film":{"kind":"text","prompt":"Design an original 8-second fictional film opening: three timed shots, title reveal and sound design. Return a storyboard, not rendered media."},"story":{"kind":"text","prompt":"Write a short original opening scene for a fictional African creative entrepreneurship film, including dialogue and visual direction."}};
 
-const TEXT_MODEL='@cf/ibm-granite/granite-4.0-h-micro',IMAGE_MODEL='@cf/black-forest-labs/flux-1-schnell';
+const TEXT_MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast',IMAGE_MODEL='@cf/black-forest-labs/flux-1-schnell';
 const MAX=Object.freeze({text:6,image:2});
 const apiHeaders={...headers,'Content-Type':'application/json; charset=utf-8'};
 const answer=(data,status=200)=>Response.json(data,{status,headers:apiHeaders});
