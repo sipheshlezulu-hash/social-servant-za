@@ -8,4 +8,4 @@ assert.throws(()=>prepareMetaRequest(job,{...cfg,externalAuthorized:true},now));
 const ig={...job,channel:'Instagram',targetId:cfg.instagramId,imageUrl:'https://media.example.invalid/sample.jpg'};
 assert.match(prepareMetaRequest(ig,cfg,now).url,/\/media$/);
 assert.throws(()=>prepareMetaRequest({...ig,imageUrl:'https://other.invalid/image.jpg'},cfg,now));
-console.log('12 dry-run integration checks passed');
+console.log('13 dry-run integration checks passed');
