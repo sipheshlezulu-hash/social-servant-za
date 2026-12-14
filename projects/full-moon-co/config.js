@@ -66,6 +66,30 @@ export const config = {
       "url": "https://computicket.com/event",
       "provider": "Computicket",
       "type": "directory"
+    },
+    {
+      "id": "viator-jhb",
+      "title": "Johannesburg tours & experiences",
+      "category": "Events",
+      "location": "Johannesburg & surrounds",
+      "dates": "Check live availability",
+      "end": "",
+      "description": "Explore guided cultural tours, family attractions and day trips on Viator.",
+      "url": "https://www.viator.com/en-ZA/Johannesburg/d314",
+      "provider": "Viator",
+      "type": "directory"
+    },
+    {
+      "id": "ticketmaster",
+      "title": "Live shows & concerts",
+      "category": "Events",
+      "location": "South Africa",
+      "dates": "Check event dates",
+      "end": "",
+      "description": "Browse official Ticketmaster South Africa listings and ticket availability.",
+      "url": "https://www.ticketmaster.co.za/",
+      "provider": "Ticketmaster",
+      "type": "directory"
     }
   ]
 };

@@ -41,6 +41,54 @@ export const config = {
       "url": "https://computicket.com/",
       "provider": "Computicket",
       "type": "directory"
+    },
+    {
+      "id": "busbud-za",
+      "title": "Compare intercity buses",
+      "category": "Booking directory",
+      "location": "South Africa",
+      "dates": "Check live schedules",
+      "end": "",
+      "description": "Compare routes and operators directly on Busbud. Provider handles bookings and support.",
+      "url": "https://www.busbud.com/en-za/country/za",
+      "provider": "Busbud",
+      "type": "directory"
+    },
+    {
+      "id": "busbud-jhb-dbn",
+      "title": "Johannesburg → Durban",
+      "category": "Booking directory",
+      "location": "Gauteng to KwaZulu-Natal",
+      "dates": "Check travel dates",
+      "end": "",
+      "description": "Compare intercity bus departures and current fares directly with Busbud.",
+      "url": "https://www.busbud.com/en-za/bus-johannesburg-durban/r/ke7fyn-kdwn4h",
+      "provider": "Busbud",
+      "type": "directory"
+    },
+    {
+      "id": "12go-jhb-dbn",
+      "title": "Johannesburg → Durban · compare",
+      "category": "Booking directory",
+      "location": "Gauteng to KwaZulu-Natal",
+      "dates": "Check live schedules",
+      "end": "",
+      "description": "Alternative bus comparison via 12Go. Confirm departure and booking terms.",
+      "url": "https://12go.asia/en/bus/johannesburg/durban",
+      "provider": "12Go",
+      "type": "directory"
+    },
+    {
+      "id": "12go-dbn-jhb",
+      "title": "Durban → Johannesburg",
+      "category": "Booking directory",
+      "location": "KwaZulu-Natal to Gauteng",
+      "dates": "Check live schedules",
+      "end": "",
+      "description": "Search return travel directly through 12Go.",
+      "url": "https://12go.asia/en/bus/durban/johannesburg",
+      "provider": "12Go",
+      "type": "directory"
     }
   ]
 };
