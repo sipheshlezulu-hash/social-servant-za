@@ -1,0 +1,11 @@
+import {strict as assert} from 'node:assert';import {prepareMetaRequest,simulatedDispatch} from './meta-publishing-plan.mjs';
+const now=Date.UTC(2026,11,14,16),job={state:'approved',synthetic:true,channel:'Facebook',caption:'Fictional sample',dueAt:now,targetId:'123456'},cfg={mode:'dry-run',externalAuthorized:false,pageId:'123456',instagramId:'123457',reviewedMediaOrigin:'https://media.example.invalid'};
+assert.equal(simulatedDispatch(job,cfg,now).externalPostId,null);
+assert.equal(prepareMetaRequest(job,cfg,now).networkAllowed,false);
+for(const p of [{state:'draft'},{synthetic:false},{dueAt:now+1},{dueAt:now-3600001},{targetId:'123459'},{caption:''},{artwork:true}])assert.throws(()=>prepareMetaRequest({...job,...p},cfg,now));
+assert.throws(()=>prepareMetaRequest(job,{...cfg,mode:'live'},now));
+assert.throws(()=>prepareMetaRequest(job,{...cfg,externalAuthorized:true},now));
+const ig={...job,channel:'Instagram',targetId:cfg.instagramId,imageUrl:'https://media.example.invalid/sample.jpg'};
+assert.match(prepareMetaRequest(ig,cfg,now).url,/\/media$/);
+assert.throws(()=>prepareMetaRequest({...ig,imageUrl:'https://other.invalid/image.jpg'},cfg,now));
+console.log('12 dry-run integration checks passed');
