@@ -1,0 +1,2 @@
+# Zulu Trans
+Independent Worker and D1 database. Apply schema.sql and bind DB. Published listing URLs are admin-curated; expired event seasons disappear automatically. /go/{id} only redirects to published HTTPS sources and increments daily aggregate click counts. No payments, account registration, live availability, personal-data intake, e-hailing or partner commissions are enabled. Require confirmed partner agreements, approved privacy procedures and, for Zulu Trans, legal/transport registration and operator verification before expanding.
