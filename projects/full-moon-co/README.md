@@ -1,2 +1,4 @@
 # Full Moon Co
 Independent Worker and D1 database. Apply schema.sql and bind DB. Published listing URLs are admin-curated; expired event seasons disappear automatically. /go/{id} only redirects to published HTTPS sources and increments daily aggregate click counts. No payments, account registration, live availability, personal-data intake, e-hailing or partner commissions are enabled. Require confirmed partner agreements, approved privacy procedures and, for Zulu Trans, legal/transport registration and operator verification before expanding.
+
+December 14 deployment: account is at its 10-D1-database limit. Deploy without DB binding; source listings are read from config.js and date-filtered. No referral counters or database-driven publishing are active. The schema is retained for a future database. No paid upgrade or existing data modification was made.
