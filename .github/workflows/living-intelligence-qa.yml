@@ -1,0 +1,87 @@
+name: Living Intelligence QA
+on:
+  push:
+    branches: [living-intelligence-qa]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Check actual homepage in Chromium
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import http from 'node:http';
+          import {readFile} from 'node:fs/promises';
+          const html=await readFile('public/index.html','utf8');
+          const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)});
+          await new Promise(r=>server.listen(0,'127.0.0.1',r));
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          try{
+            for(const width of [320,360,768,1366]){
+              const page=await browser.newPage({viewport:{width,height:850},isMobile:width<600,hasTouch:width<600});
+              const errors=[],network=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              page.on('request',r=>network.push(r.url()));
+              await page.goto('http://127.0.0.1:'+server.address().port);
+              assert.match(await page.title(),/Engineering Tomorrow/);
+              assert.match(await page.locator('h1').innerText(),/Engineering tomorrow/);
+              assert.equal(await page.locator('.capability').count(),6);
+              assert.equal(await page.locator('.product-card').count(),9);
+              assert.equal(await page.locator('.product-media svg').count(),9);
+              assert.equal(await page.locator('.development').count(),9);
+              await page.locator('.portfolio-nav a[href="#tech-business"]').click();
+              assert.ok(page.url().endsWith('#tech-business'));
+              const first=page.locator('.product-details').first();
+              await first.locator('summary').click();
+              assert.equal(await first.getAttribute('open'),'');
+              assert.ok(await first.getByText('Current development:',{exact:true}).isVisible());
+              await first.locator('summary').click();
+              assert.equal(await first.getAttribute('open'),null);
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+              assert.equal(await page.locator('#pricing article').count(),14);
+              assert.equal(await page.locator('form,input,script[src]').count(),0);
+              assert.equal(await page.locator('a[href*="workers.dev"]').count(),0);
+              assert.equal(await page.locator('a[href="https://vahafrika.co.za"]').count(),2);
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+width);
+              assert.ok(await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].every(a=>document.getElementById(a.hash.slice(1)))));
+              await page.locator('.guide>summary').click();
+              assert.equal(await page.locator('.guide').getAttribute('open'),'');
+              await page.locator('.guide>summary').click();
+              await page.locator('#guide details summary').first().click();
+              assert.equal(await page.locator('#guide details').first().getAttribute('open'),'');
+              await page.locator('#home').scrollIntoViewIfNeeded();
+              await page.locator('#motion-toggle').waitFor();
+              await page.locator('#intelligence-stage[data-rendered="true"]').waitFor();
+              const canvas=page.locator('#intelligence-core');
+              const frame1=await canvas.evaluate(c=>c.toDataURL());
+              await page.waitForTimeout(250);
+              assert.notEqual(await canvas.evaluate(c=>c.toDataURL()),frame1);
+              await page.locator('#motion-toggle').click();
+              assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'),'true');
+              assert.equal(await page.locator('#intelligence-stage').getAttribute('data-rendered'),'false');
+              await page.locator('#motion-toggle').click();
+              await page.locator('#intelligence-stage[data-rendered="true"]').waitFor();
+              await page.emulateMedia({reducedMotion:'reduce'});
+              await page.locator('#motion-toggle:disabled').waitFor();
+              assert.equal(await page.locator('#intelligence-stage').getAttribute('data-rendered'),'false');
+              assert.ok(await page.locator('.product-card').first().evaluate(e=>getComputedStyle(e).opacity==='1'));
+              assert.equal(errors.length,0,errors.join(';'));
+              assert.ok(network.every(u=>u.startsWith('http://127.0.0.1:')));
+              await page.close();
+              console.log('PASS '+width+'px: responsive layout, animated canvas, pause and resume, reduced motion, nine products, no network submissions');
+            }
+          }finally{await browser.close();server.close()}
+          JS
