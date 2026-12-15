@@ -29,13 +29,13 @@ async function generate(env,date=new Date()){
   const index=Math.floor((date.getTime()+7200000)/86400000)%OFFERS.length;
   const offer=OFFERS[index];
   const url=SITE+'/?utm_source=organic&utm_medium=social&utm_campaign='+key.slice(9)+'#pricing';
-  const pack={date:key.slice(9),status:'draft',offer,landingPage:url,agents:{},publishingEnabled:false,spendApprovedZAR:0};
+  const pack={date:key.slice(9),status:'draft',requiresHumanReview:true,offer,landingPage:url,agents:{},publishingEnabled:false,spendApprovedZAR:0};
   for(const [name,task] of roles){
     const result=await env.AI.run(env.AI_MODEL||'@cf/ibm-granite/granite-4.0-h-micro',{
-      messages:[{role:'system',content:'You are the internal marketing team of Social Servant ZA, South Africa. Write concise South African English. Draft only, no external actions. No fictitious clients, fake testimonials, unverified claims or guaranteed results. Website quotations and payments are not enabled. Direct public visitors to browse pricing; for social campaigns invite inbound replies on the authorised channel. Products in development must be labelled. All prices are indicative and subject to written quotation. No unsolicited mass outreach or scraping.'},{role:'user',content:'Date '+pack.date+'. Offer: '+offer.join(' — ')+'. Website: '+url+'. Task: '+task+(name==='creative'?' Market brief: '+pack.agents.market:'')}],
+      messages:[{role:'system',content:'You are the internal marketing team of Social Servant ZA, South Africa. Write concise South African English. Draft only, no external actions. No fictitious clients, fake testimonials, unverified claims or guaranteed results. Website quotations and payments are not enabled. Direct public visitors to browse pricing; for social campaigns invite inbound replies on the authorised channel. Products in development must be labelled. All prices are indicative and subject to written quotation. Never imply that an advertised service includes other separately priced services. No promises of rankings, market dominance, or guaranteed customers. Google Business Profile setup covers profile setup only, not website SEO, social media management or email campaigns. Every draft needs human review before publication. No unsolicited mass outreach or scraping.'},{role:'user',content:'Date '+pack.date+'. Offer: '+offer.join(' — ')+'. Website: '+url+'. Task: '+task+(name==='creative'?' Market brief: '+pack.agents.market:'')}],
       max_tokens:900
     });
-    const response=result?.response;
+    const response=result?.response ?? result?.choices?.[0]?.message?.content;
     if(typeof response!=='string'||!response.trim())throw Error('Empty AI response for '+name);
     pack.agents[name]=response.trim();
   }
