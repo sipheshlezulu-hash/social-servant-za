@@ -1,0 +1,7 @@
+# Sebenza 0.1
+
+Independent Worker: social-servant-za-sebenza. Local-only CV composition, completeness audit (not ATS certification), explicit skill overlap on fictional and manually entered roles, application draft, session tracker, text and browser print/PDF, official opportunity source links, employer plan/checkout preview. No automated vacancy feed, no accounts, no permanent storage, no payments. No real personal data during tests.
+
+AI binding uses Llama 3.3 70B for rewrite/audit/tailoring; AI_ENABLED=false and secret STUDIO_TOKEN required, 16 KB bound and fictional-data confirmation. Mock test only. No model inference billing or live checkout enabled. Before launch: POPIA lawful processing, minimisation, retention/deletion, security, consent before sharing, legal review of Employment Services Act section 15 and any registration requirements, employer verification and authorisation of job feeds, date/expiry checks, applicant-directed consent, non-discriminatory matching. No work seeker fees. Proposed employer pricing R299/R1499 monthly, no payment credentials. Payfast hosted checkout candidate; sandbox, signed server-side payment notification validation, idempotency and billing ledger required before live activation.
+
+Core tests 8/8 passed; mocked AI 200, disabled 503, wrong token 401, checkout 503, homepage handler 200. Cloudflare deployment accepted; actual browser, native inference, job feeds and checkout not verified. No changes to DALA, VAH Afrika or the main corporate website.
