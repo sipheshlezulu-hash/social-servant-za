@@ -4,3 +4,6 @@ Connect the existing social-servant-za Worker to this GitHub repository, main br
 
 ## Deployment verification
 Production remains static and the enquiry form must not transmit customer data. Phase 2 changes are reviewed separately on `phase2-secure-enquiries`. This documentation-only change exercises the main-branch automatic build trigger without changing public assets or runtime configuration.
+
+## Commercial integration
+The corporate catalogue connects to Social Servant Cloud's public /commercial planner and /demo launcher. The quote planner prepares local downloads only. No customer collection, online payments or tenant provisioning is activated by this change.
