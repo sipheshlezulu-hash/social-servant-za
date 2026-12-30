@@ -1,0 +1,49 @@
+import {services,calculate,money} from './business-studio.mjs';
+export const STAGES=['Quote draft','Quote review simulated','Pro forma prepared','Delivery simulation','Handover simulated'];
+export const SECTORS=['Small retail business','Professional services','Hospitality','Logistics','Community organisation','Public procurement'];
+export const CHECKS=['Discovery and scope reviewed','Agreed deliverables simulated','Quality and acceptance checks simulated','Handover and support notes reviewed'];
+const PRICE_VERSION='catalogue-2026-12-30';
+const storedKeys=['id','service','sector','support','stage','checks','quote','version','source'];
+export function makeProject(service,sector,support=false,source=null,id=crypto.randomUUID()){
+ if(!services.some(s=>s.id===service)||!SECTORS.includes(sector)||typeof support!=='boolean'||! /^[a-z0-9-]{1,60}$/.test(id))throw Error('Invalid anonymous scenario');
+ const q=calculate(service,support);
+ return {id:'demo-'+id,service,sector,support,stage:0,checks:CHECKS.map(()=>false),quote:{name:q.service.name,description:q.service.description,initial:q.setup,monthly:q.recurring,first:q.first,minimum:q.minimum},version:PRICE_VERSION,source:typeof source==='string'&&/^draft-[a-z0-9-]{1,60}$/.test(source)?source:null};
+}
+export function validProject(p){
+ return p&&Object.keys(p).every(k=>storedKeys.includes(k))&&typeof p.id==='string'&&/^demo-[a-z0-9-]{1,60}$/.test(p.id)&&services.some(s=>s.id===p.service)&&SECTORS.includes(p.sector)&&typeof p.support==='boolean'&&Number.isInteger(p.stage)&&p.stage>=0&&p.stage<STAGES.length&&Array.isArray(p.checks)&&p.checks.length===CHECKS.length&&p.checks.every(x=>typeof x==='boolean')&&(p.stage<4||p.checks.every(Boolean))&&p.version===PRICE_VERSION&&(p.source===null||typeof p.source==='string'&&/^draft-[a-z0-9-]{1,60}$/.test(p.source))&&p.quote&&Object.keys(p.quote).every(k=>['name','description','initial','monthly','first','minimum'].includes(k))&&[p.quote.initial,p.quote.monthly,p.quote.first].every(x=>Number.isInteger(x)&&x>=0&&x<=1000000)&&p.quote.first===p.quote.initial+p.quote.monthly&&typeof p.quote.minimum==='boolean'&&p.quote.name===services.find(s=>s.id===p.service).name&&p.quote.description===services.find(s=>s.id===p.service).description;
+}
+export function advance(p){if(!validProject(p))throw Error('Invalid project');if(p.stage===4)throw Error('Demo handover already completed');if(p.stage===3&&!p.checks.every(Boolean))throw Error('Complete all delivery checks before handover');return {...p,stage:p.stage+1}}
+export function setCheck(p,i,value){if(!validProject(p)||p.stage!==3||!Number.isInteger(i)||i<0||i>=CHECKS.length||typeof value!=='boolean')throw Error('Delivery checks are available only during delivery simulation');const checks=[...p.checks];checks[i]=value;return {...p,checks}}
+export function documentText(p,kind){
+ if(!validProject(p)||!['quote','proforma','handover'].includes(kind))throw Error('Invalid document');
+ if(kind==='proforma'&&p.stage<2||kind==='handover'&&p.stage!==4)throw Error('Complete required demo stages first');
+ const q=p.quote,head=kind==='quote'?'QUOTATION PREVIEW':kind==='proforma'?'PRO FORMA PREVIEW — NOT A TAX INVOICE':'HANDOVER PREVIEW';
+ return ['SOCIAL SERVANT ZA',head,'DEMONSTRATION ONLY — NOT A REAL TRANSACTION OR CONTRACT','Demo reference: '+p.id,'Catalogue version: '+p.version,'Anonymous scenario: '+p.sector,'Service: '+q.name,q.description,'Workflow: '+STAGES[p.stage],'Indicative initial: '+(q.minimum?'From ':'')+money(q.initial),'Monthly: '+money(q.monthly),'Indicative first month: '+(q.minimum?'From ':'')+money(q.first),'Tax treatment, final scope and third-party fees are unconfirmed.','No payment is due. No customer or bank data, invoice number, signature, order, tax invoice or payment is issued.',...(kind==='handover'?CHECKS.map(c=>'[Simulated] '+c):[]),'For internal demonstration and commercial review only.'].join('\n')
+}
+export function summary(rows){const valid=rows.filter(validProject);return {count:valid.length,value:valid.reduce((s,p)=>s+p.quote.first,0),delivery:valid.filter(p=>p.stage===3).length,complete:valid.filter(p=>p.stage===4).length}}
+if(typeof document!=='undefined'&&document.getElementById('project')){
+ const $=id=>document.getElementById(id),key='ssza-demo-projects-v1';let rows=[],active=null;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch{return d}};
+ const prior=read(key,[]);if(Array.isArray(prior))rows=prior.filter(validProject).slice(0,30);active=rows[0]?.id||null;
+ const raw=read('ssza-sales-pipeline-v1',[]);const candidates=Array.isArray(raw)?raw.filter(x=>x&&typeof x.id==='string'&&/^draft-[a-z0-9-]{1,60}$/.test(x.id)&&SECTORS.includes(x.sector)&&services.some(s=>s.id===x.service)&&typeof x.support==='boolean').slice(0,50):[];
+ const el=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e},opt=(v,t)=>{const e=el('option',t);e.value=v;return e},button=(text,fn,primary=false)=>{const b=el('button',text,primary?'ss-advisor-primary':'ss-advisor-secondary');b.type='button';b.onclick=fn;return b};
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(rows));return true}catch{return false}},get=()=>rows.find(p=>p.id===active),status=t=>$('workflow-status').textContent=t;
+ function update(p){rows=rows.map(x=>x.id===p.id?p:x);const saved=save();render();status(saved?'Demo updated in this browser.':'Browser storage unavailable; demo is session-only.')}
+ function download(p,kind){const blob=new Blob([documentText(p,kind)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SSZA-DEMO-'+kind+'-'+p.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Demo preview prepared for download.')}
+ function preview(){const q=calculate($('service').value,$('support').checked);$('estimate').replaceChildren(el('strong',q.service.name),el('p','Initial: '+(q.minimum?'From ':'')+money(q.setup)),el('p','Monthly: '+money(q.recurring)),el('p','First month estimate: '+(q.minimum?'From ':'')+money(q.first)),el('p','Scope, taxes and any additional costs require review.'))}
+ function add(p){if(rows.length>=30){$('create-status').textContent='Demo limit reached. Remove an existing project.';return}rows.unshift(p);active=p.id;const saved=save();render();$('create-status').textContent=saved?'Demo quote created and saved locally.':'Demo created; browser storage unavailable.'}
+ function render(){const m=summary(rows);$('project-count').textContent=m.count;$('project-value').textContent=money(m.value);$('project-delivery').textContent=m.delivery;$('project-complete').textContent=m.complete;
+ const selector=$('project');selector.replaceChildren();if(!rows.length)selector.append(opt('','No projects yet'));for(const p of rows)selector.append(opt(p.id,p.quote.name+' · '+p.id.slice(-8)));selector.value=active||'';
+ const imported=new Set(rows.map(p=>p.source).filter(Boolean));const sc=$('sales-case');const old=sc.value;sc.replaceChildren(opt('','Choose an anonymous draft'));for(const c of candidates.filter(x=>!imported.has(x.id)))sc.append(opt(c.id,services.find(s=>s.id===c.service).name+' · '+c.sector));if([...sc.options].some(o=>o.value===old))sc.value=old;$('import').disabled=!sc.value;
+ const p=get(),details=$('project-details'),steps=$('steps'),actions=$('actions'),checks=$('checklist');details.replaceChildren();steps.replaceChildren();actions.replaceChildren();checks.replaceChildren();
+ if(!p){$('state').textContent='No project selected';details.append(el('p','Create or import an anonymous quote to activate the workflow.'));checks.append(el('p','Start a demo project first.'));return}
+ $('state').textContent=STAGES[p.stage];details.append(el('p',p.sector+' · '+p.id.slice(-8)),el('strong',p.quote.name+' · '+(p.quote.minimum?'From ':'')+money(p.quote.first)),el('p','Indicative first month; no real charge.'));
+ for(const [i,s] of STAGES.entries()){const li=el('li','',i<p.stage?'done':i===p.stage?'current':'');li.append(el('small',i<p.stage?'Complete':i===p.stage?'Current':'Pending'),el('span',s));steps.append(li)}
+ actions.append(button('Download quote preview',()=>download(p,'quote')));
+ if(p.stage>=2)actions.append(button('Download pro forma preview',()=>download(p,'proforma')));
+ if(p.stage===4)actions.append(button('Download handover preview',()=>download(p,'handover')));
+ if(p.stage<4){const labels=['Simulate quote review','Prepare pro forma preview','Start simulated delivery','Complete demo handover'];const next=button(labels[p.stage],()=>{try{update(advance(p))}catch(e){status(e.message)}},true);next.disabled=p.stage===3&&!p.checks.every(Boolean);actions.append(next)}
+ actions.append(button('Remove this demo',()=>{if(!confirm('Remove this anonymous demo project from this browser?'))return;rows=rows.filter(x=>x.id!==p.id);active=rows[0]?.id||null;save();render();status('Demo removed.')}));
+ CHECKS.forEach((c,i)=>{const l=el('label',''),input=document.createElement('input');input.type='checkbox';input.checked=p.checks[i];input.disabled=p.stage!==3;input.addEventListener('change',()=>update(setCheck(p,i,input.checked)));l.append(input,el('span',c));checks.append(l)});
+ }
+ for(const s of services)$('service').append(opt(s.id,s.name));$('service').value='automation';$('service').addEventListener('change',preview);$('support').addEventListener('change',preview);$('create').onclick=()=>add(makeProject($('service').value,$('sector').value,$('support').checked));$('sales-case').onchange=()=>{$('import').disabled=!$('sales-case').value};$('import').onclick=()=>{const c=candidates.find(x=>x.id===$('sales-case').value);if(c&&!rows.some(p=>p.source===c.id))add(makeProject(c.service,c.sector,c.support,c.id))};$('project').onchange=()=>{active=$('project').value;render();status('Selected demo project.')};preview();render();
+}

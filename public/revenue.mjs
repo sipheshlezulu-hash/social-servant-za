@@ -21,7 +21,7 @@ if(typeof document!=='undefined'&&document.getElementById('rev-service')){
  const dateFmt=x=>{const d=new Date(x);return Number.isFinite(+d)?d.toLocaleString('en-ZA',{timeZone:'Africa/Johannesburg',dateStyle:'medium',timeStyle:'short'}):'Unknown'};
  function renderFeed(data){const snap=data.snapshot,last=data.last,opps=snap?.opportunities||[];$('rev-ai').textContent=data.ai.generated+' / '+data.ai.dailyLimit;$('rev-match').textContent=snap?String(opps.length):'—';$('rev-source-kpi').textContent=snap?'Public sample '+snap.day:'No successful scan';const out=$('rev-results');out.replaceChildren();
  if(last?.status==='running')$('rev-status').textContent='The daily scan is running. Check again shortly.';
- else if(last?.status==='error')$('rev-status').textContent='Latest source request failed. '+(snap?'Showing the last successful sample ('+snap.day+').':'Open the official portals below; no results have been invented.');
+ else if(last?.status==='error')$('rev-status').textContent='Latest source request failed. '+(last.failure?'Diagnostic: '+last.failure+'. ':'')+(snap?'Showing the last successful sample ('+snap.day+').':'Open the official portals below; no results have been invented.');
  else if(snap)$('rev-status').textContent='Source: '+data.source+' · '+snap.day+' · '+snap.scanned+' releases read across '+snap.pages+' page(s) · '+(snap.status==='partial'?'partial scan; one source page failed.':'bounded scan completed.');
  else $('rev-status').textContent='No scan yet. Select Refresh public source.';
  if(snap&&!opps.length)out.append(el('p','No matching future-deadline tenders in this sample. This does not mean there are no available opportunities.','ss-advisor-muted'));
@@ -33,3 +33,4 @@ if(typeof document!=='undefined'&&document.getElementById('rev-service')){
  for(const id of ['rev-service','rev-channel','rev-target','rev-units'])$(id).addEventListener('input',renderPlan);$('rev-save-plan').addEventListener('click',()=>{$('rev-plan-status').textContent=save(planKey,plan)?'Plan saved on this browser.':'Browser storage unavailable.'});$('rev-plan-export').addEventListener('click',()=>download(planText(plan),'SSZA-campaign-plan.txt'));$('rev-export').addEventListener('click',()=>download(['SSZA public tender shortlist — verify all source notices',...saved.map(x=>[x.title,x.reference,x.closing,x.stage,officialLink(x.ocid)].join(' | '))].join('\n'),'SSZA-opportunity-shortlist.txt'));
  renderSaved();renderPlan();load();
 }
+
