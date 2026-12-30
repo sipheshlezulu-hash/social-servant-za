@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import fs from 'node:fs';
+import {handleCommercial,TOPICS,MODEL} from '../src/commercial.mjs';
+import {makeDraft,draftText} from '../public/commercial-lab.mjs';
+import {askCloud,askDevice} from '../public/commercial-ai.mjs';
+const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync(new URL('../migrations/0003_commercial_ai.sql',import.meta.url),'utf8'));
+const adapter={prepare(query){const stmt=db.prepare(query);let args=[];return{bind(...a){args=a;return this},async first(){return stmt.get(...args)??null},async run(){return stmt.run(...args)}}}};
+let calls=0;const env={AI:{async run(model,opts){assert.equal(model,MODEL);assert.equal(opts.max_tokens,200);calls++;return {response:'Model answer '+calls}}},SIGNAL_DB:adapter,COMMERCIAL_AI_ENABLED:'true'};
+const base='https://social-servant-za.sipheshle-zulu.workers.dev';
+async function ask(body,origin=base,method='POST',e=env){const req=new Request(base+'/api/commercial/ask',{method,headers:{Origin:origin,'Content-Type':'application/json'},body:method==='POST'?JSON.stringify(body):undefined});let res=await handleCommercial(req,e);return [res.status,await res.json()]}
+assert.equal((await ask({topic:'presence'},'https://elsewhere.com'))[0],403);
+assert.equal((await ask({topic:'presence'},base,'GET'))[0],405);
+assert.equal((await ask({topic:'presence',name:'x'}))[0],400);
+assert.equal((await ask({topic:'constructor'}))[0],400);
+assert.equal((await ask({topic:'presence'},base,'POST',{...env,COMMERCIAL_AI_ENABLED:'false'}))[0],503);
+const a=await ask({topic:'presence'});assert.equal(a[1].source,'live-ai');
+assert.equal((await ask({topic:'presence'}))[1].source,'cached-ai');assert.equal(calls,1);
+await Promise.all([ask({topic:'automation'}),ask({topic:'automation'})]);assert.equal(calls,2);
+for(const topic of Object.keys(TOPICS))await ask({topic});assert.equal(calls,8);
+assert.equal((await ask({topic:'marketing',other:'private'}))[0],400);
+assert.equal((await ask({topic:'x'.repeat(300)}))[0],413);
+const q=makeDraft('DEMO-TEST','starter',true,'Discovery');assert.equal(q.support,true);assert.ok(draftText(q,'proforma').includes('NOT A TAX INVOICE'));
+assert.equal((await askCloud('presence',async(url,o)=>handleCommercial(new Request(base+url,{...o,headers:{...o.headers,Origin:base}}),env))).source,'cached-ai');
+let destroyed=false;const local={availability:async()=>'available',create:async()=>({prompt:async()=> 'Local result',destroy:()=>{destroyed=true}})};assert.equal((await askDevice('presence',()=>{},local)).source,'device-ai');assert.ok(destroyed);
+console.log('PASS: same-origin, fixed topics, disabled gate, bounded requests, concurrency, daily eight-call cap, cache, local AI adapter, anonymous draft and pro forma.');

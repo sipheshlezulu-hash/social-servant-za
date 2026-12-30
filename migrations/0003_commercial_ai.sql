@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS ss_commercial_ai (day TEXT NOT NULL, topic TEXT NOT NULL, answer TEXT, PRIMARY KEY(day,topic), CHECK(topic IN ('presence','automation','growth','software','marketing','quote','next','campaign')));

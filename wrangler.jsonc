@@ -7,7 +7,8 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/signal/*",
-      "/api/enquiries"
+      "/api/enquiries",
+      "/api/commercial/*"
     ]
   },
   "d1_databases": [
@@ -24,5 +25,11 @@
   },
   "observability": {
     "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "COMMERCIAL_AI_ENABLED": "true"
   }
 }
