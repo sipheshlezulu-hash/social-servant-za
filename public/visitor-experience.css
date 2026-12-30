@@ -1,0 +1,42 @@
+/* Social Servant ZA header and interactive visitor experience */
+header{background:#080809;color:#fafafa;border-bottom:1px solid #343438;gap:16px}
+header .brand small{color:#c9c9ce}
+header .mark{width:52px;height:52px;flex-basis:52px;background:#fff;box-shadow:0 0 0 2px #fff,0 0 18px #ffffff30}
+header nav{gap:clamp(10px,1.05vw,16px);font-size:13px}
+header nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+header nav a[href="#play"]{color:#e3e3e6;text-decoration:underline;text-underline-offset:4px}
+header>.button{background:#f4f4f5;color:#111113;border-color:#f4f4f5}
+header a:focus-visible,.ss-play a:focus-visible,.ss-play button:focus-visible,.ss-welcome a:focus-visible,.ss-welcome button:focus-visible{outline:3px solid #a0a0a8;outline-offset:4px}
+@media(max-width:1100px){header nav{order:3;width:100%;gap:14px}}
+.ss-play{background:#101012;color:#fafafa}
+.ss-play .eyebrow{color:#c5c5cc}.ss-play .intro{color:#ceced3;margin-bottom:30px}
+.ss-play-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+.ss-game,.ss-scoreboard{border:1px solid #444448;background:linear-gradient(145deg,#232326,#171719);border-radius:18px;padding:24px;min-width:0}
+.ss-game-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ss-stat{background:#111113;border:1px solid #3c3c40;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ss-stat span{color:#c2c2c8;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.ss-stat strong{font-size:clamp(1.2rem,3vw,1.8rem);font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+.ss-game progress{width:100%;height:6px;display:block;border:0;border-radius:10px;accent-color:#e0e0e4;margin:0 0 16px}
+.ss-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.ss-tile{aspect-ratio:1.45;min-height:61px;position:relative;display:grid;place-items:center;border:1px solid #56565c;border-radius:11px;background:#111113;color:#a9a9b0;font:700 19px/1 system-ui;cursor:pointer;touch-action:manipulation}
+.ss-tile:disabled{cursor:default;opacity:.5}.ss-tile:not(:disabled):hover{border-color:#f5f5f5}
+.ss-tile.is-signal{background:#f5f5f6;color:#0b0b0d;border:2px solid #fff;box-shadow:0 0 21px #ffffff44}.ss-tile.is-signal::after{content:"✦";font-size:clamp(20px,4vw,32px);position:absolute;right:9px;top:8px;line-height:1}
+.ss-game #ss-status{min-height:3.15em;color:#e2e2e5;font-size:13px;margin:12px 0}
+.ss-game button.ss-start,.ss-welcome .ss-primary{background:#f0f0f2;color:#131315;border:1px solid #f0f0f2}
+.ss-game .ss-start:disabled{opacity:.5;cursor:default;transform:none}
+.ss-game-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ss-credit-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;border:1px solid #4d4d52;background:#0f0f11;border-radius:12px;padding:15px;margin:16px 0}
+.ss-credit-summary span{color:#d5d5d9;font-size:13px}.ss-credit-summary strong{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ss-scoreboard ol{list-style:none;margin:16px 0;padding:0}
+.ss-scoreboard li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid #414145;padding:12px 0;font-size:13px}
+.ss-scoreboard li span:first-child{color:#c4c4ca}.ss-scoreboard li strong{font-variant-numeric:tabular-nums;font-size:16px}
+.ss-scoreboard li.ss-empty{display:block;color:#c1c1c7}.ss-scoreboard .ss-note,.ss-game .ss-note{font-size:12px;color:#c7c7cd;margin:12px 0 0}
+.ss-welcome{border:1px solid #55555c;background:#171719;color:#fafafa;max-width:min(480px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:30px;border-radius:20px;box-shadow:0 24px 80px #000a}
+.ss-welcome::backdrop{background:#000b;backdrop-filter:blur(3px)}
+.ss-welcome .ss-close{position:absolute;right:14px;top:12px;background:transparent;color:#fff;border:1px solid #56565c;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-size:22px;cursor:pointer}
+.ss-welcome .ss-welcome-logo{display:block;width:74px;height:74px;border-radius:50%;background:#fff;border:2px solid #fff;margin:0 0 20px}
+.ss-welcome .eyebrow{color:#c9c9ce}.ss-welcome h2{font-size:clamp(2rem,6vw,2.8rem);margin:0 0 14px;max-width:100%}
+.ss-welcome p{color:#d4d4d8}.ss-welcome .actions{margin-top:22px}
+.ss-welcome .button{flex:1 1 auto}
+@media(max-width:750px){.ss-play-layout{grid-template-columns:1fr}.ss-game,.ss-scoreboard{padding:18px}}
+@media(max-width:420px){.ss-stat{padding:9px}.ss-stat span{font-size:10px}.ss-welcome{padding:24px}.ss-game,.ss-scoreboard{padding:14px}}
