@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {services,calculate,recommend,estimateText,money} from '../public/business-studio.mjs';
+assert.equal(services.length,14);
+assert.equal(new Set(services.map(s=>s.id)).size,services.length);
+assert.deepEqual([calculate('premium',true).setup,calculate('premium',true).recurring,calculate('premium',true).first,calculate('premium',true).year],[8950,999,9949,20938]);
+assert.equal(calculate('starter',false).year,4490);
+assert.equal(calculate('management').year,32280);
+assert.equal(calculate('consult',false,3).setup,2370);
+assert.equal(calculate('social',false,99).qty,5);
+assert.equal(calculate('workflow').minimum,true);
+assert.equal(recommend('automation',5000,0).id,'automation');
+assert.equal(recommend('automation',1000,0).id,'consult');
+assert.equal(recommend('software',500,0),null);
+assert.equal(recommend('marketing',500,3000).id,'management');
+assert.equal(recommend('marketing',500,0),null);
+assert.equal(recommend('presence',5000,0).id,'website');
+assert.ok(estimateText(calculate('workflow')).includes('not a binding quotation'));
+assert.throws(()=>calculate('unknown'));
+for(const g of ['presence','growth','automation','software','marketing'])for(const b of [500,1000,2500,5000,10000,50000])for(const m of [0,500,3000]){const s=recommend(g,b,m);if(s){const q=calculate(s.id);assert.ok(q.setup<=b&&q.recurring<=m)}}
+console.log('PASS: catalogue, setup and recurring calculations, quantities, minimum estimates, recommendation budget constraints, downloadable estimate.');
