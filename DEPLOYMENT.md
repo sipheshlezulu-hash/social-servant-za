@@ -1,9 +1,12 @@
 # Cloudflare deployment
 
-Connect the existing social-servant-za Worker to this GitHub repository, main branch, root directory /, build command exit 0, deploy command npx wrangler deploy. Public assets are served from public/. Verify the existing workers.dev URL after deployment. No backend or paid bindings are required. The enquiry form is local only.
+Connect the existing social-servant-za Worker to this GitHub repository, main branch, root directory /, build command exit 0, deploy command npx wrangler deploy. Public assets are served from public/. Verify the existing workers.dev URL after deployment. The ranked game uses the existing D1 database; no new paid bindings are required. The enquiry form remains local only.
 
 ## Deployment verification
-Production remains static and the enquiry form must not transmit customer data. Phase 2 changes are reviewed separately on `phase2-secure-enquiries`. This documentation-only change exercises the main-branch automatic build trigger without changing public assets or runtime configuration.
+Production assets remain static except for the opt-in ranked API; the enquiry form must not transmit customer data. Phase 2 changes are reviewed separately on `phase2-secure-enquiries`. This documentation-only change exercises the main-branch automatic build trigger without changing public assets or runtime configuration.
 
 ## Commercial integration
 The corporate catalogue connects to Social Servant Cloud's public /commercial planner and /demo launcher. The quote planner prepares local downloads only. No customer collection, online payments or tenant provisioning is activated by this change.
+
+## Signal Sprint ranked pilot
+Ranked endpoints are opt-in pseudonymous gameplay, not customer collection. Practice remains browser-local and free. The existing corporate D1 database is reused at the free-plan database-count limit. Apply `migrations/0002_signal_sprint.sql` only to Social Servant ZA DB before deploying; enquiry collection remains disabled. Worker routes only ranked game requests to the game API; static assets remain asset-first. Daily cleanup retains game rounds for 56 days; Monday 00:00 SAST resets weekly rankings and credits. Global 500 ranked starts/day and 10 starts/player/day (UTC) limit database growth. Browser token is random; only its SHA-256 hash and generated alias are stored. No IP, email, contact, custom profile text, or cash redemption. Client trace replay and timing bounds are checked server-side; automated play remains possible, so the pilot is not prize-ready. To roll back, revert the commit to the previous static asset configuration; keep the new tables intact unless explicitly instructed otherwise.

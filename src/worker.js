@@ -1,9 +1,11 @@
+import {handleSignal,cleanupSignal} from "./signal.mjs";
 // Fail closed until production privacy and security approval.
 const PUBLIC_COLLECTION_ENABLED = false;
 const HOST = 'social-servant-za.sipheshle-zulu.workers.dev';
 const reply = (body,status=200) => Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export default {async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname.startsWith('/api/signal/')) return handleSignal(req,env);
  if(url.pathname!='/api/enquiries') return env.ASSETS.fetch(req);
  if(!PUBLIC_COLLECTION_ENABLED) return reply({error:'Enquiry submissions are not yet enabled'},503);
  if(req.method!=='POST') return reply({error:'Method not allowed'},405);
@@ -31,4 +33,4 @@ export default {async fetch(req,env){
  await env.DB.prepare('INSERT INTO enquiries(id,expires_at,name,email,business,phone,service,budget,description,privacy_version) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id,expires,name,email,business,phone,service,budget,description,'draft-v1').run();
  return reply({reference:id},201);
  }catch{return reply({error:'Request could not be processed'},400)}
-},async scheduled(event,env){if(!PUBLIC_COLLECTION_ENABLED)return;await env.DB.batch([env.DB.prepare("DELETE FROM enquiries WHERE expires_at <= ?").bind(new Date().toISOString()),env.DB.prepare("DELETE FROM rate_limits WHERE expires_at <= ?").bind(Math.floor(Date.now()/1000))]);}};
+},async scheduled(event,env){await cleanupSignal(env);if(!PUBLIC_COLLECTION_ENABLED)return;await env.DB.batch([env.DB.prepare("DELETE FROM enquiries WHERE expires_at <= ?").bind(new Date().toISOString()),env.DB.prepare("DELETE FROM rate_limits WHERE expires_at <= ?").bind(Math.floor(Date.now()/1000))]);}};

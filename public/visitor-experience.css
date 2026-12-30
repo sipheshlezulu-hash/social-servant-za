@@ -40,3 +40,12 @@ header a:focus-visible,.ss-play a:focus-visible,.ss-play button:focus-visible,.s
 .ss-welcome .button{flex:1 1 auto}
 @media(max-width:750px){.ss-play-layout{grid-template-columns:1fr}.ss-game,.ss-scoreboard{padding:18px}}
 @media(max-width:420px){.ss-stat{padding:9px}.ss-stat span{font-size:10px}.ss-welcome{padding:24px}.ss-game,.ss-scoreboard{padding:14px}}
+
+.ss-game progress{appearance:none;-webkit-appearance:none;background:#45454b;overflow:hidden}
+.ss-game progress::-webkit-progress-bar{background:#45454b}.ss-game progress::-webkit-progress-value{background:#e0e0e4}.ss-game progress::-moz-progress-bar{background:#e0e0e4}
+.ss-game-actions button[hidden]{display:none!important}
+.ss-separator{border:0;border-top:1px solid #444448;margin:24px 0}
+.ss-profile-alias{display:block;font-size:14px!important;overflow-wrap:anywhere}
+.ss-credit-summary>div{text-align:right}.ss-credit-summary>div span,.ss-credit-summary>div strong{display:block}
+.ss-game-actions button:disabled{opacity:.55;cursor:default}
+.ss-scoreboard li span:nth-child(2){overflow-wrap:anywhere}
