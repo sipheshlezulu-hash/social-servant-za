@@ -9,7 +9,12 @@
       "/api/signal/*",
       "/api/enquiries",
       "/api/commercial/*",
-      "/api/revenue/*"
+      "/api/revenue/*",
+      "/api/intake/status",
+      "/staff",
+      "/staff/*",
+      "/staff-workspace",
+      "/staff-workspace.html"
     ]
   },
   "d1_databases": [
@@ -31,6 +36,12 @@
     "binding": "AI"
   },
   "vars": {
-    "COMMERCIAL_AI_ENABLED": "true"
+    "COMMERCIAL_AI_ENABLED": "true",
+    "INTAKE_ENABLED": "false",
+    "PRIVACY_REVIEWED": "false",
+    "STAFF_VERIFIED": "false",
+    "PRIVACY_EMAIL": "info@socialservantza.co.za",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGeiQYg4TLlNUzno",
+    "PUBLIC_HOSTS": ""
   }
 }
