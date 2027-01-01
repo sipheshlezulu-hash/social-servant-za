@@ -42,6 +42,8 @@
     "STAFF_VERIFIED": "false",
     "PRIVACY_EMAIL": "info@socialservantza.co.za",
     "TURNSTILE_SITEKEY": "0x4AAAAAAGeiQYg4TLlNUzno",
-    "PUBLIC_HOSTS": ""
+    "PUBLIC_HOSTS": "",
+    "ACCESS_ISSUER": "https://damp-bread-f163.cloudflareaccess.com",
+    "ACCESS_AUD": "8f7891461f2457d72e9c488f9036b3933339a7816b92ab456c714f0cd61884df"
   }
 }
